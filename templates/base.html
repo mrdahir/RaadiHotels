@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="description" content="RaadiHotels – Book hotels and vacation rentals worldwide with confidence.">
+  <title>{% block title %}RaadiHotels{% endblock %}</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT:'#0d9488', hover:'#0f766e', light:'#ccfbf1', dark:'#134e4a' },
+            surface: '#ffffff',
+            background: '#f8fafc',
+            muted: '#64748b',
+          },
+          borderRadius: { sm:'4px', md:'8px', lg:'16px', xl:'24px' },
+          boxShadow: {
+            soft: '0 1px 3px rgba(15,23,42,0.04), 0 1px 2px rgba(15,23,42,0.06)',
+            card: '0 4px 6px -1px rgba(15,23,42,0.05), 0 2px 4px -2px rgba(15,23,42,0.05)',
+            elevated: '0 10px 25px -5px rgba(15,23,42,0.08), 0 8px 10px -6px rgba(15,23,42,0.04)',
+            glow: '0 0 20px rgba(13,148,136,0.15)',
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          animation: {
+            'fade-in': 'fadeIn 0.4s ease-out',
+            'slide-up': 'slideUp 0.5s ease-out',
+            'slide-in-right': 'slideInRight 0.4s ease-out',
+            'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+            'bounce-subtle': 'bounceSubtle 0.6s ease-in-out',
+          },
+          keyframes: {
+            fadeIn: { '0%':{opacity:'0'},'100%':{opacity:'1'} },
+            slideUp: { '0%':{opacity:'0',transform:'translateY(16px)'},'100%':{opacity:'1',transform:'translateY(0)'} },
+            slideInRight: { '0%':{opacity:'0',transform:'translateX(100%)'},'100%':{opacity:'1',transform:'translateX(0)'} },
+            pulseSoft: { '0%,100%':{opacity:'1'},'50%':{opacity:'0.5'} },
+            bounceSubtle: { '0%,100%':{transform:'translateY(0)'},'50%':{transform:'translateY(-4px)'} },
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- HTMX -->
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@1.9.12"></script>
+
+  <!-- Alpine.js for toasts/modals -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- PWA -->
+  <link rel="manifest" href="/static/manifest.json">
+
+  <style>
+    /* Design tokens as CSS custom properties */
+    :root {
+      --color-primary: #0d9488;
+      --color-primary-hover: #0f766e;
+      --color-primary-light: #ccfbf1;
+      --color-primary-dark: #134e4a;
+      --color-surface: #ffffff;
+      --color-background: #f8fafc;
+      --color-text: #0f172a;
+      --color-text-muted: #64748b;
+      --color-border: #e2e8f0;
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-error: #ef4444;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(15,23,42,0.04), 0 1px 2px rgba(15,23,42,0.06);
+      --shadow-md: 0 4px 6px -1px rgba(15,23,42,0.05), 0 2px 4px -2px rgba(15,23,42,0.05);
+      --shadow-lg: 0 10px 25px -5px rgba(15,23,42,0.08), 0 8px 10px -6px rgba(15,23,42,0.04);
+      --transition-fast: 150ms ease;
+      --transition-normal: 300ms ease;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-surface: #1e293b;
+        --color-background: #0f172a;
+        --color-text: #f1f5f9;
+        --color-text-muted: #94a3b8;
+        --color-border: #334155;
+        --color-primary-light: #134e4a;
+      }
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--color-text);
+      background: var(--color-background);
+    }
+
+    /* HTMX swap transitions */
+    .htmx-swapping { opacity: 0.5; transition: opacity var(--transition-fast); }
+    .htmx-settling { opacity: 1; transition: opacity var(--transition-normal); }
+    .htmx-request .htmx-indicator { display: inline-flex; }
+
+    /* Skeleton loading */
+    .skeleton {
+      background: linear-gradient(90deg, var(--color-border) 25%, transparent 50%, var(--color-border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--radius-md);
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* Animated underline for nav links */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--color-primary);
+      transition: width var(--transition-normal);
+      border-radius: 1px;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    @media (prefers-color-scheme: dark) {
+      .glass { background: rgba(30,41,59,0.82); }
+    }
+
+    /* Toast slide-in */
+    @keyframes slideInRight {
+      0% { opacity:0; transform:translateX(100%); }
+      100% { opacity:1; transform:translateX(0); }
+    }
+    @keyframes slideOutRight {
+      0% { opacity:1; transform:translateX(0); }
+      100% { opacity:0; transform:translateX(100%); }
+    }
+    .toast-enter { animation: slideInRight 0.4s ease-out forwards; }
+    .toast-leave { animation: slideOutRight 0.3s ease-in forwards; }
+
+    /* Smooth page transitions */
+    main { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { 0%{opacity:0} 100%{opacity:1} }
+  </style>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function() {});
+    }
+    var deferredPrompt;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+      }
+    }
+  </script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col antialiased" hx-boost="true">
+
+  <!-- Navbar: sticky glassmorphism -->
+  <header class="glass sticky top-0 z-50 border-b transition-all duration-300" style="border-color:var(--color-border);">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16" aria-label="Main navigation">
+      <!-- Logo -->
+      <a href="{% url 'home' %}" class="flex items-center gap-2 group" aria-label="RaadiHotels home">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-white font-bold text-lg transition-transform duration-300 group-hover:scale-110">R</span>
+        <span class="text-xl font-bold tracking-tight" style="color:var(--color-text);">Raadi<span class="text-primary">Hotels</span></span>
+      </a>
+
+      <!-- Desktop nav -->
+      <div class="hidden sm:flex items-center gap-1">
+        <a href="{% url 'search' %}" class="nav-link px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 hover:bg-primary/5" style="color:var(--color-text-muted);" aria-label="Search properties">
+          <svg class="inline w-4 h-4 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          Search
+        </a>
+        <a href="{% url 'property_list' %}" class="nav-link px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 hover:bg-primary/5" style="color:var(--color-text-muted);">Properties</a>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="nav-link px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 hover:bg-primary/5" style="color:var(--color-text-muted);">Dashboard</a>
+          <div class="w-px h-6 mx-2" style="background:var(--color-border);"></div>
+          <form method="post" action="{% url 'logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="px-3 py-2 text-sm font-medium rounded-md transition-colors duration-200 hover:bg-red-50 text-red-600 dark:hover:bg-red-900/20" aria-label="Log out">Log out</button>
+          </form>
+        {% else %}
+          <div class="w-px h-6 mx-2" style="background:var(--color-border);"></div>
+          <a href="{% url 'login' %}" class="px-4 py-2 text-sm font-medium rounded-lg border transition-all duration-200 hover:shadow-soft" style="color:var(--color-text);border-color:var(--color-border);" aria-label="Log in">Log in</a>
+          <a href="{% url 'register' %}" class="px-4 py-2 text-sm font-semibold rounded-lg text-white bg-primary transition-all duration-200 hover:bg-primary-hover hover:shadow-glow" aria-label="Create account">Sign up</a>
+        {% endif %}
+      </div>
+
+      <!-- Mobile menu button -->
+      <button
+        x-data="{ open: false }"
+        @click="open = !open; $dispatch('toggle-mobile-menu')"
+        class="sm:hidden p-2 rounded-lg transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+      >
+        <svg class="w-6 h-6" style="color:var(--color-text);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </nav>
+
+    <!-- Mobile nav drawer -->
+    <div
+      x-data="{ open: false }"
+      @toggle-mobile-menu.window="open = !open"
+      x-show="open"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 -translate-y-2"
+      x-transition:enter-end="opacity-100 translate-y-0"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100"
+      x-transition:leave-end="opacity-0 -translate-y-2"
+      x-cloak
+      class="sm:hidden border-t px-4 pb-4 space-y-1"
+      style="border-color:var(--color-border);background:var(--color-surface);"
+    >
+      <a href="{% url 'search' %}" class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/5" style="color:var(--color-text);">Search</a>
+      <a href="{% url 'property_list' %}" class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/5" style="color:var(--color-text);">Properties</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/5" style="color:var(--color-text);">Dashboard</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50">Log out</button></form>
+      {% else %}
+        <div class="pt-2 flex gap-2">
+          <a href="{% url 'login' %}" class="flex-1 text-center px-4 py-2.5 text-sm font-medium rounded-lg border transition-all" style="color:var(--color-text);border-color:var(--color-border);">Log in</a>
+          <a href="{% url 'register' %}" class="flex-1 text-center px-4 py-2.5 text-sm font-semibold rounded-lg text-white bg-primary hover:bg-primary-hover transition-all">Sign up</a>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Toast notifications -->
+  <div
+    x-data="{
+      toasts: [
+        {% if messages %}{% for message in messages %}
+          { id: {{ forloop.counter }}, text: '{{ message|escapejs }}', type: '{{ message.tags }}', show: true },
+        {% endfor %}{% endif %}
+      ],
+      remove(id) { this.toasts = this.toasts.filter(t => t.id !== id); }
+    }"
+    aria-live="polite"
+    aria-atomic="true"
+    class="fixed top-20 right-4 z-[60] flex flex-col gap-3 max-w-sm w-full pointer-events-none"
+  >
+    <template x-for="toast in toasts" :key="toast.id">
+      <div
+        x-show="toast.show"
+        x-init="setTimeout(() => { toast.show = false; setTimeout(() => remove(toast.id), 400) }, 5000)"
+        x-transition:enter="toast-enter"
+        x-transition:leave="toast-leave"
+        class="pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-elevated border backdrop-blur-sm"
+        :class="{
+          'bg-emerald-50/95 border-emerald-200 dark:bg-emerald-900/40 dark:border-emerald-800': toast.type === 'success',
+          'bg-red-50/95 border-red-200 dark:bg-red-900/40 dark:border-red-800': toast.type === 'error',
+          'bg-amber-50/95 border-amber-200 dark:bg-amber-900/40 dark:border-amber-800': toast.type === 'warning',
+          'bg-white/95 border-slate-200 dark:bg-slate-800/95 dark:border-slate-700': toast.type !== 'success' && toast.type !== 'error' && toast.type !== 'warning'
+        }"
+        role="alert"
+      >
+        <!-- Icon -->
+        <span class="shrink-0 mt-0.5">
+          <template x-if="toast.type === 'success'">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </template>
+          <template x-if="toast.type === 'error'">
+            <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </template>
+          <template x-if="toast.type === 'warning'">
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+          </template>
+          <template x-if="toast.type !== 'success' && toast.type !== 'error' && toast.type !== 'warning'">
+            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </template>
+        </span>
+        <p class="text-sm font-medium flex-1" style="color:var(--color-text);" x-text="toast.text"></p>
+        <button @click="toast.show = false; setTimeout(() => remove(toast.id), 400)" class="shrink-0 p-0.5 rounded-md transition-colors hover:bg-black/5" aria-label="Dismiss">
+          <svg class="w-4 h-4" style="color:var(--color-text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </template>
+  </div>
+
+  <!-- Main content -->
+  <main class="flex-1" aria-label="Page content">
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t" style="border-color:var(--color-border);background:var(--color-surface);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <!-- Desktop: multi-column / Mobile: stacked -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <!-- Brand -->
+        <div class="col-span-2 md:col-span-1">
+          <a href="{% url 'home' %}" class="flex items-center gap-2 mb-4">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-white font-bold text-sm">R</span>
+            <span class="font-bold" style="color:var(--color-text);">Raadi<span class="text-primary">Hotels</span></span>
+          </a>
+          <p class="text-sm mb-4" style="color:var(--color-text-muted);">Book hotels and vacation rentals worldwide with confidence.</p>
+          <!-- Trust badges -->
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              Verified
+            </span>
+            <span class="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-primary/5 text-primary dark:bg-primary/20">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Secure
+            </span>
+          </div>
+        </div>
+
+        <!-- Explore -->
+        <div>
+          <h3 class="text-sm font-semibold mb-3" style="color:var(--color-text);">Explore</h3>
+          <ul class="space-y-2">
+            <li><a href="{% url 'search' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Search</a></li>
+            <li><a href="{% url 'property_list' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Properties</a></li>
+          </ul>
+        </div>
+
+        <!-- Account -->
+        <div>
+          <h3 class="text-sm font-semibold mb-3" style="color:var(--color-text);">Account</h3>
+          <ul class="space-y-2">
+            {% if user.is_authenticated %}
+              <li><a href="{% url 'dashboard' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Dashboard</a></li>
+            {% else %}
+              <li><a href="{% url 'login' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Log in</a></li>
+              <li><a href="{% url 'register' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Sign up</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <!-- Support -->
+        <div>
+          <h3 class="text-sm font-semibold mb-3" style="color:var(--color-text);">Support</h3>
+          <ul class="space-y-2">
+            <li><a href="{% url 'home' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Help center</a></li>
+            <li><a href="{% url 'home' %}" class="text-sm transition-colors duration-200 hover:text-primary" style="color:var(--color-text-muted);">Privacy policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4" style="border-color:var(--color-border);">
+        <p class="text-xs" style="color:var(--color-text-muted);">&copy; {% now "Y" %} RaadiHotels. All rights reserved.</p>
+        <!-- Social links -->
+        <div class="flex items-center gap-2">
+          <a href="#" class="p-2 rounded-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft" style="color:var(--color-text-muted);" aria-label="Twitter">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+          </a>
+          <a href="#" class="p-2 rounded-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft" style="color:var(--color-text-muted);" aria-label="GitHub">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Alpine cloak fix -->
+  <style>[x-cloak] { display: none !important; }</style>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

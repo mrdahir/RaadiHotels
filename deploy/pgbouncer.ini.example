@@ -1,0 +1,17 @@
+; pgbouncer - connection pooling placeholder
+; Install: apt install pgbouncer
+; Use when DB connection count is high (e.g. 10k+ monthly users).
+; Point Django DB_HOST to 127.0.0.1 and DB_PORT to 6432 (pgbouncer).
+; Set CONN_MAX_AGE = 0 in Django when using pgbouncer in transaction mode.
+
+[databases]
+raadihotels = host=127.0.0.1 port=5432 dbname=raadihotels
+
+[pgbouncer]
+listen_addr = 127.0.0.1
+listen_port = 6432
+auth_type = md5
+auth_file = /etc/pgbouncer/userlist.txt
+pool_mode = transaction
+max_client_conn = 200
+default_pool_size = 25

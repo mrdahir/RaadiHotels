@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.id }} – RaadiHotels{% endblock %}
+{% block content %}
+
+<div class="max-w-3xl mx-auto py-8 animate-fade-in">
+  <!-- Breadcrumb -->
+  <nav class="flex items-center gap-2 text-sm mb-6" style="color:var(--color-text-muted);" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}" class="transition-colors hover:text-primary">Home</a>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <a href="{% url 'dashboard' %}" class="transition-colors hover:text-primary">Dashboard</a>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span style="color:var(--color-text);">Booking #{{ booking.id|truncatechars:8 }}</span>
+  </nav>
+
+  <!-- Status banner -->
+  <div class="flex items-center gap-3 px-5 py-4 rounded-2xl mb-8
+    {% if booking.status == 'confirmed' %}bg-emerald-50 border border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-800
+    {% elif booking.status == 'cancelled' %}bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-800
+    {% elif booking.status == 'completed' %}bg-primary/5 border border-primary/20
+    {% else %}bg-amber-50 border border-amber-200 dark:bg-amber-900/20 dark:border-amber-800{% endif %}">
+    {% if booking.status == 'confirmed' %}
+    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    {% elif booking.status == 'cancelled' %}
+    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    {% else %}
+    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    {% endif %}
+    <div>
+      <p class="font-semibold" style="color:var(--color-text);">{{ booking.get_status_display }}</p>
+      <p class="text-sm" style="color:var(--color-text-muted);">Booking ID: {{ booking.id }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+    <!-- Main info -->
+    <div class="lg:col-span-3 space-y-6">
+      <!-- Property card -->
+      <div class="rounded-2xl border p-6" style="background:var(--color-surface);border-color:var(--color-border);">
+        <h2 class="text-lg font-semibold mb-4" style="color:var(--color-text);">Property</h2>
+        <a href="{% url 'property_detail' booking.property.slug %}" class="group flex items-center gap-4">
+          <div class="w-20 h-20 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-600 shrink-0"></div>
+          <div>
+            <p class="font-semibold transition-colors group-hover:text-primary" style="color:var(--color-text);">{{ booking.property.title }}</p>
+            <p class="flex items-center gap-1 text-sm mt-0.5" style="color:var(--color-text-muted);">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              {{ booking.property.city }}{% if booking.property.country %}, {{ booking.property.country }}{% endif %}
+            </p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Dates -->
+      <div class="rounded-2xl border p-6" style="background:var(--color-surface);border-color:var(--color-border);">
+        <h2 class="text-lg font-semibold mb-4" style="color:var(--color-text);">Trip details</h2>
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <p class="text-xs font-medium mb-1" style="color:var(--color-text-muted);">Check-in</p>
+            <p class="text-sm font-semibold" style="color:var(--color-text);">{{ booking.check_in }}</p>
+          </div>
+          <div>
+            <p class="text-xs font-medium mb-1" style="color:var(--color-text-muted);">Check-out</p>
+            <p class="text-sm font-semibold" style="color:var(--color-text);">{{ booking.check_out }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price sidebar -->
+    <div class="lg:col-span-2">
+      <div class="rounded-2xl border p-6 lg:sticky lg:top-24" style="background:var(--color-surface);border-color:var(--color-border);">
+        <h2 class="text-lg font-semibold mb-4" style="color:var(--color-text);">Price breakdown</h2>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <span style="color:var(--color-text-muted);">Subtotal</span>
+            <span class="font-medium" style="color:var(--color-text);">{{ booking.total_amount }} {{ booking.currency }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span style="color:var(--color-text-muted);">Commission ({{ booking.commission_rate }})</span>
+            <span class="font-medium" style="color:var(--color-text);">{{ booking.commission_amount }} {{ booking.currency }}</span>
+          </div>
+          <div class="flex justify-between pt-3 border-t" style="border-color:var(--color-border);">
+            <span class="font-semibold" style="color:var(--color-text);">Total</span>
+            <span class="text-xl font-bold text-primary">{{ booking.total_amount }} {{ booking.currency }}</span>
+          </div>
+        </div>
+
+        {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+        <form method="post" action="{% url 'booking_cancel' booking.pk %}" class="mt-6" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+          {% csrf_token %}
+          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-medium border-2 border-red-200 text-red-600 transition-all duration-200 hover:bg-red-50 hover:border-red-300 dark:hover:bg-red-900/20">
+            Cancel booking
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Offline – RaadiHotels{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-center py-24 animate-fade-in">
+  <div class="text-center max-w-md">
+    <!-- Offline illustration -->
+    <div class="inline-flex items-center justify-center w-24 h-24 rounded-full mb-6" style="background:var(--color-primary-light);">
+      <svg class="w-12 h-12 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636a9 9 0 010 12.728M5.636 18.364a9 9 0 010-12.728M12 12v.01"/>
+        <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-bold mb-3" style="color:var(--color-text);">You're offline</h1>
+    <p class="text-sm leading-relaxed mb-8" style="color:var(--color-text-muted);">
+      It looks like you've lost your internet connection. Check your network settings and try again.
+    </p>
+
+    <button onclick="window.location.reload()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-teal-600 to-cyan-600 shadow-md hover:shadow-glow hover:scale-[1.02] transition-all duration-300">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      Try again
+    </button>
+  </div>
+</div>
+
+{% endblock %}

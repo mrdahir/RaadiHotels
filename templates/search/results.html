@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Search – RaadiHotels{% endblock %}
+{% block content %}
+
+<div class="mb-8">
+  <h1 class="text-2xl sm:text-3xl font-bold" style="color:var(--color-text);">Search</h1>
+  <p class="mt-1 text-sm" style="color:var(--color-text-muted);">Find your perfect stay from thousands of properties</p>
+</div>
+
+<!-- Search bar -->
+<form action="{% url 'search' %}" method="get" class="mb-8">
+  <div class="rounded-2xl p-4 sm:p-5 border" style="background:var(--color-surface);border-color:var(--color-border);">
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+      <!-- Destination with live suggestions -->
+      <div class="relative sm:col-span-5" x-data="{ focused: false }">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <svg class="w-5 h-5" style="color:var(--color-text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Destination or property"
+          class="w-full pl-12 pr-4 py-3 rounded-xl border text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+          style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);"
+          hx-get="{% url 'search_suggest' %}"
+          hx-trigger="keyup changed delay:300ms"
+          hx-target="#search-suggestions"
+          hx-swap="outerHTML"
+          @focus="focused = true"
+          @blur="setTimeout(() => focused = false, 200)"
+          autocomplete="off"
+          aria-label="Search destination"
+          aria-controls="search-suggestions"
+        >
+        <div id="search-suggestions"></div>
+      </div>
+
+      <!-- City -->
+      <div class="relative sm:col-span-4">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <svg class="w-5 h-5" style="color:var(--color-text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <input type="text" name="city" value="{{ city }}" placeholder="City" class="w-full pl-12 pr-4 py-3 rounded-xl border text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);" aria-label="City">
+      </div>
+
+      <!-- Search button -->
+      <div class="sm:col-span-3">
+        <button type="submit" class="w-full py-3 px-6 rounded-xl text-white font-semibold text-sm bg-gradient-to-r from-teal-600 to-cyan-600 shadow-md transition-all duration-300 hover:shadow-glow hover:scale-[1.02] active:scale-[0.98]">
+          <svg class="inline w-5 h-5 mr-1.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- Results layout -->
+<div class="flex flex-col lg:flex-row gap-8">
+  <!-- Sidebar: facets -->
+  <aside class="lg:w-60 shrink-0">
+    <div class="rounded-2xl border p-5 lg:sticky lg:top-24" style="background:var(--color-surface);border-color:var(--color-border);">
+      <h2 class="text-sm font-semibold mb-3" style="color:var(--color-text);">
+        <svg class="inline w-4 h-4 mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+        Amenities
+      </h2>
+      <ul class="space-y-1.5">
+        {% for f in facets %}
+        <li>
+          <a href="?{{ request.GET.urlencode }}&amenity={{ f.amenity__slug }}" class="flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-all duration-200 hover:bg-primary/5 hover:text-primary group" style="color:var(--color-text-muted);">
+            <span>{{ f.amenity__name }}</span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-medium transition-colors group-hover:bg-primary group-hover:text-white" style="background:var(--color-background);color:var(--color-text-muted);">{{ f.count }}</span>
+          </a>
+        </li>
+        {% empty %}
+        <li class="text-sm px-3 py-2" style="color:var(--color-text-muted);">No amenity filters</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Results -->
+  <div class="flex-1">
+    {% if query or city %}
+    <p class="text-sm mb-4" style="color:var(--color-text-muted);">
+      Results{% if query %} for "<strong style="color:var(--color-text);">{{ query }}</strong>"{% endif %}{% if city %} in <strong style="color:var(--color-text);">{{ city }}</strong>{% endif %}
+    </p>
+    {% endif %}
+
+    <ul class="space-y-4" aria-label="Search results">
+      {% for prop in results %}
+      <li class="animate-fade-in" style="animation-delay:{{ forloop.counter0 }}50ms;animation-fill-mode:both;">
+        <article class="group flex flex-col sm:flex-row gap-4 rounded-2xl border p-4 transition-all duration-300 hover:shadow-card hover:border-primary/20" style="background:var(--color-surface);border-color:var(--color-border);">
+          <!-- Image -->
+          <div class="relative w-full sm:w-44 h-36 sm:h-auto rounded-xl overflow-hidden shrink-0" style="background:var(--color-border);">
+            <div class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-600 transition-transform duration-500 group-hover:scale-105"></div>
+            <span class="absolute top-2 left-2 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/90 text-white backdrop-blur-sm">Free cancellation</span>
+          </div>
+          <!-- Info -->
+          <div class="flex-1 flex flex-col justify-between min-w-0">
+            <div>
+              <a href="{% url 'property_detail' prop.slug %}" class="text-lg font-semibold transition-colors duration-200 hover:text-primary" style="color:var(--color-text);">{{ prop.title }}</a>
+              <p class="flex items-center gap-1 text-sm mt-1" style="color:var(--color-text-muted);">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                {{ prop.city }}, {{ prop.country }}
+              </p>
+            </div>
+            <div class="flex items-end justify-between mt-3 pt-3 border-t" style="border-color:var(--color-border);">
+              <div>
+                <p class="text-xs" style="color:var(--color-text-muted);">per night</p>
+                <p class="text-xl font-bold text-primary">{{ prop.base_price_per_night }} <span class="text-sm font-normal" style="color:var(--color-text-muted);">{{ prop.currency }}</span></p>
+              </div>
+              <a href="{% url 'property_detail' prop.slug %}" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-primary transition-all duration-200 hover:bg-primary-hover hover:shadow-glow">
+                View details
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      </li>
+      {% empty %}
+      <li class="text-center py-16">
+        <svg class="w-16 h-16 mx-auto mb-4" style="color:var(--color-border);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <p class="text-lg font-semibold" style="color:var(--color-text);">No properties found</p>
+        <p class="text-sm mt-1" style="color:var(--color-text-muted);">Try adjusting your search or filters.</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% endblock %}

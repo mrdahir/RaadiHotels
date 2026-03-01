@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}New booking – RaadiHotels{% endblock %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto py-8 animate-fade-in">
+  <!-- Breadcrumb -->
+  <nav class="flex items-center gap-2 text-sm mb-6" style="color:var(--color-text-muted);" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}" class="transition-colors hover:text-primary">Home</a>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span style="color:var(--color-text);">Book now</span>
+  </nav>
+
+  <h1 class="text-2xl sm:text-3xl font-bold mb-8" style="color:var(--color-text);">Request to book</h1>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+    <!-- Form -->
+    <div class="lg:col-span-3">
+      <form method="post" action="{% url 'booking_create' %}" class="rounded-2xl border p-6 sm:p-8 space-y-5" style="background:var(--color-surface);border-color:var(--color-border);">
+        {% csrf_token %}
+        <input type="hidden" name="idempotency_key" value="{{ request.idempotency_key|default:'' }}">
+
+        <div>
+          <label for="id_property" class="block text-sm font-semibold mb-1.5" style="color:var(--color-text);">Property ID</label>
+          <input type="text" name="property_id" id="id_property" required class="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="id_checkin" class="block text-sm font-semibold mb-1.5" style="color:var(--color-text);">Check-in</label>
+            <input type="date" name="check_in" id="id_checkin" required class="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);">
+          </div>
+          <div>
+            <label for="id_checkout" class="block text-sm font-semibold mb-1.5" style="color:var(--color-text);">Check-out</label>
+            <input type="date" name="check_out" id="id_checkout" required class="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);">
+          </div>
+        </div>
+
+        <div>
+          <label for="id_guests" class="block text-sm font-semibold mb-1.5" style="color:var(--color-text);">Guests</label>
+          <input type="number" name="guests_count" id="id_guests" value="1" min="1" class="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary" style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);">
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl text-white font-semibold text-sm bg-gradient-to-r from-teal-600 to-cyan-600 shadow-md transition-all duration-300 hover:shadow-glow hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2">
+          Confirm booking
+        </button>
+      </form>
+    </div>
+
+    <!-- Sidebar: trust / info -->
+    <div class="lg:col-span-2">
+      <div class="rounded-2xl border p-6 space-y-5" style="background:var(--color-surface);border-color:var(--color-border);">
+        <h2 class="text-sm font-semibold" style="color:var(--color-text);">Booking info</h2>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3 text-sm" style="color:var(--color-text-muted);">
+            <svg class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Instant confirmation on most properties
+          </li>
+          <li class="flex items-start gap-3 text-sm" style="color:var(--color-text-muted);">
+            <svg class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Free cancellation available
+          </li>
+          <li class="flex items-start gap-3 text-sm" style="color:var(--color-text-muted);">
+            <svg class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Secure payment processing
+          </li>
+          <li class="flex items-start gap-3 text-sm" style="color:var(--color-text-muted);">
+            <svg class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            No hidden fees — price includes all taxes
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

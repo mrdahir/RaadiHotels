@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Conversation – RaadiHotels{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto animate-fade-in">
+  <nav class="flex items-center gap-2 text-sm mb-6" style="color:var(--color-text-muted);">
+    <a href="{% url 'inbox' %}" class="transition-colors hover:text-primary">Messages</a>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span style="color:var(--color-text);">{{ thread.property.title }}</span>
+  </nav>
+
+  <!-- Thread header -->
+  <div class="rounded-2xl border p-4 mb-4 flex items-center gap-3" style="background:var(--color-surface);border-color:var(--color-border);">
+    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+      <span class="text-sm font-bold text-primary">
+        {% if request.user == thread.guest %}{{ thread.host.username|make_list|first|upper }}{% else %}{{ thread.guest.username|make_list|first|upper }}{% endif %}
+      </span>
+    </div>
+    <div>
+      <p class="text-sm font-semibold" style="color:var(--color-text);">
+        {% if request.user == thread.guest %}{{ thread.host.username }}{% else %}{{ thread.guest.username }}{% endif %}
+      </p>
+      <p class="text-xs" style="color:var(--color-text-muted);">{{ thread.property.title }}</p>
+    </div>
+  </div>
+
+  <!-- Messages (HTMX polling every 5s) -->
+  <div id="message-list"
+       hx-get="{% url 'thread_detail' pk=thread.pk %}"
+       hx-trigger="every 5s"
+       hx-target="#message-list"
+       hx-swap="outerHTML"
+       class="rounded-2xl border p-4 space-y-3 mb-4 max-h-[60vh] overflow-y-auto"
+       style="background:var(--color-surface);border-color:var(--color-border);">
+    {% include "messaging/partials/messages.html" %}
+  </div>
+
+  <!-- Send form -->
+  <form method="post" action="{% url 'send_message' pk=thread.pk %}"
+        hx-post="{% url 'send_message' pk=thread.pk %}"
+        hx-target="#message-list"
+        hx-swap="outerHTML"
+        class="flex gap-3">
+    {% csrf_token %}
+    <input type="text" name="body" placeholder="Type a message…" required autocomplete="off"
+           class="flex-1 px-4 py-3 rounded-xl border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+           style="border-color:var(--color-border);background:var(--color-background);color:var(--color-text);">
+    <button type="submit" class="px-5 py-3 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-primary-hover transition-all">Send</button>
+  </form>
+</div>
+{% endblock %}

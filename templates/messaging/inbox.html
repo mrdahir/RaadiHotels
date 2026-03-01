@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Messages – RaadiHotels{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto animate-fade-in">
+  <h1 class="text-2xl font-bold mb-6" style="color:var(--color-text);">Messages</h1>
+
+  {% if threads %}
+  <ul class="space-y-3">
+    {% for thread in threads %}
+    <li>
+      <a href="{% url 'thread_detail' pk=thread.pk %}" class="flex items-center gap-4 rounded-2xl border p-4 transition-all duration-200 hover:shadow-card hover:border-primary/20" style="background:var(--color-surface);border-color:var(--color-border);">
+        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+          <span class="text-sm font-bold text-primary">
+            {% if request.user == thread.guest %}{{ thread.host.username|make_list|first|upper }}{% else %}{{ thread.guest.username|make_list|first|upper }}{% endif %}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-semibold truncate" style="color:var(--color-text);">
+              {% if request.user == thread.guest %}{{ thread.host.username }}{% else %}{{ thread.guest.username }}{% endif %}
+            </p>
+            {% if thread.unread_count %}
+            <span class="shrink-0 w-5 h-5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">{{ thread.unread_count }}</span>
+            {% endif %}
+          </div>
+          <p class="text-xs truncate" style="color:var(--color-text-muted);">{{ thread.property.title }}</p>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="rounded-2xl border p-12 text-center" style="background:var(--color-surface);border-color:var(--color-border);">
+    <svg class="w-16 h-16 mx-auto mb-4" style="color:var(--color-border);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+    <p class="text-lg font-semibold" style="color:var(--color-text);">No messages</p>
+    <p class="text-sm mt-1" style="color:var(--color-text-muted);">Start a conversation by contacting a property host.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

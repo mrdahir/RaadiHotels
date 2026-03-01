@@ -1,0 +1,187 @@
+﻿Defaulting to user installation because normal site-packages is not writeable
+Collecting Django==5.1.1 (from -r requirements.txt (line 4))
+  Using cached Django-5.1.1-py3-none-any.whl.metadata (4.2 kB)
+Collecting psycopg==3.1.18 (from psycopg[binary]==3.1.18->-r requirements.txt (line 5))
+  Using cached psycopg-3.1.18-py3-none-any.whl.metadata (4.2 kB)
+Collecting python-decouple==3.8 (from -r requirements.txt (line 6))
+  Using cached python_decouple-3.8-py3-none-any.whl.metadata (14 kB)
+Collecting gunicorn==22.0.0 (from -r requirements.txt (line 7))
+  Using cached gunicorn-22.0.0-py3-none-any.whl.metadata (4.4 kB)
+Collecting gevent==24.2.1 (from -r requirements.txt (line 8))
+  Using cached gevent-24.2.1.tar.gz (6.1 MB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'error'
+pip :   error: 
+subprocess-exited-with-error
+At line:1 char:1
++ pip install -r 
+requirements.txt > 
+install_log.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (  error  
+  : subprocess-exited-with   
+ -error:String) [], Remot    
+eException
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+  
+  Getting requirements to 
+build wheel did not run 
+successfully.
+  exit code: 1
+  
+  [52 lines of output]
+  Compiling src/gevent/resolv
+er/cares.pyx because it 
+changed.
+  [1/1] Cythonizing 
+src/gevent/resolver/cares.pyx
+  
+  Error compiling Cython 
+file:
+  ---------------------------
+-----------------------------
+----
+  ...
+  cdef tuple integer_types
+  
+  if sys.version_info[0] >= 
+3:
+      integer_types = int,
+  else:
+      integer_types = (int, 
+long)
+                            ^
+  ---------------------------
+-----------------------------
+----
+  src\gevent\libev\corecext.p
+yx:69:26: undeclared name 
+not builtin: long
+  Compiling src/gevent/libev/
+corecext.pyx because it 
+changed.
+  [1/1] Cythonizing 
+src/gevent/libev/corecext.pyx
+  Traceback (most recent 
+call last):
+    File "C:\Python314\Lib\si
+te-packages\pip\_vendor\pypro
+ject_hooks\_in_process\_in_pr
+ocess.py", line 389, in 
+<module>
+      main()
+      ~~~~^^
+    File "C:\Python314\Lib\si
+te-packages\pip\_vendor\pypro
+ject_hooks\_in_process\_in_pr
+ocess.py", line 373, in main
+      json_out["return_val"] 
+= 
+hook(**hook_input["kwargs"])
+                             
+  
+~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Python314\Lib\si
+te-packages\pip\_vendor\pypro
+ject_hooks\_in_process\_in_pr
+ocess.py", line 143, in 
+get_requires_for_build_wheel
+      return 
+hook(config_settings)
+    File "C:\Users\csdah\AppD
+ata\Local\Temp\pip-build-env-
+k3u1e13k\overlay\Lib\site-pac
+kages\setuptools\build_meta.p
+y", line 333, in 
+get_requires_for_build_wheel
+      return self._get_build_
+requires(config_settings, 
+requirements=[])
+             ~~~~~~~~~~~~~~~~
+~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+    File "C:\Users\csdah\AppD
+ata\Local\Temp\pip-build-env-
+k3u1e13k\overlay\Lib\site-pac
+kages\setuptools\build_meta.p
+y", line 301, in 
+_get_build_requires
+      self.run_setup()
+      ~~~~~~~~~~~~~~^^
+    File "C:\Users\csdah\AppD
+ata\Local\Temp\pip-build-env-
+k3u1e13k\overlay\Lib\site-pac
+kages\setuptools\build_meta.p
+y", line 317, in run_setup
+      exec(code, locals())
+      ~~~~^^^^^^^^^^^^^^^^
+    File "<string>", line 
+54, in <module>
+    File "C:\Users\csdah\AppD
+ata\Local\Temp\pip-install-js
+y9jfe7\gevent_8aeb510877dd4e5
+aa0ff59feda3e1c3c\_setuputils
+.py", line 249, in cythonize1
+      new_ext = cythonize(
+                ~~~~~~~~~^
+          [ext],
+          ^^^^^^
+      ...<46 lines>...
+          # 
+cache="build/cycache",
+          
+^^^^^^^^^^^^^^^^^^^^^^^^
+      )[0]
+      ^
+    File "C:\Users\csdah\AppD
+ata\Local\Temp\pip-build-env-
+k3u1e13k\overlay\Lib\site-pac
+kages\Cython\Build\Dependenci
+es.py", line 1153, in 
+cythonize
+      cythonize_one(*args)
+      ~~~~~~~~~~~~~^^^^^^^
+    File "C:\Users\csdah\AppD
+ata\Local\Temp\pip-build-env-
+k3u1e13k\overlay\Lib\site-pac
+kages\Cython\Build\Dependenci
+es.py", line 1297, in 
+cythonize_one
+      raise 
+CompileError(None, pyx_file)
+  Cython.Compiler.Errors.Comp
+ileError: 
+src/gevent/libev/corecext.pyx
+  [end of output]
+  
+  note: This error 
+originates from a 
+subprocess, and is likely 
+not a problem with pip.
+
+[notice] A new release of 
+pip is available: 25.2 -> 
+26.0.1
+[notice] To update, run: 
+python.exe -m pip install 
+--upgrade pip
+error: 
+subprocess-exited-with-error
+
+Getting requirements to 
+build wheel did not run 
+successfully.
+exit code: 1
+
+See above for output.
+
+note: This error originates 
+from a subprocess, and is 
+likely not a problem with 
+pip.

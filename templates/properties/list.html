@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Properties – RaadiHotels{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl sm:text-3xl font-bold" style="color:var(--color-text);">Properties</h1>
+    <p class="mt-1 text-sm" style="color:var(--color-text-muted);">Browse handpicked stays around the world</p>
+  </div>
+  <a href="{% url 'search' %}" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-all duration-200 hover:border-primary hover:text-primary hover:bg-primary/5" style="border-color:var(--color-border);color:var(--color-text-muted);">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+    Filter
+  </a>
+</div>
+
+<ul id="property-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Property listings">
+  {% include "properties/partials/cards.html" with properties=properties page_obj=page_obj %}
+</ul>
+
+{% endblock %}

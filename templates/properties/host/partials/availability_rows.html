@@ -1,0 +1,44 @@
+<div id="availability-rows">
+  {% if availabilities %}
+  <div class="rounded-2xl border overflow-hidden" style="background:var(--color-surface);border-color:var(--color-border);">
+    <table class="w-full text-sm">
+      <thead>
+        <tr style="background:var(--color-background);">
+          <th class="text-left px-4 py-3 font-semibold" style="color:var(--color-text);">Start</th>
+          <th class="text-left px-4 py-3 font-semibold" style="color:var(--color-text);">End</th>
+          <th class="text-left px-4 py-3 font-semibold" style="color:var(--color-text);">Price/Night</th>
+          <th class="text-left px-4 py-3 font-semibold" style="color:var(--color-text);">Status</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for avail in availabilities %}
+        <tr class="border-t" style="border-color:var(--color-border);">
+          <td class="px-4 py-3" style="color:var(--color-text);">{{ avail.start_date }}</td>
+          <td class="px-4 py-3" style="color:var(--color-text);">{{ avail.end_date }}</td>
+          <td class="px-4 py-3" style="color:var(--color-text);">{{ avail.price_per_night|default:"Base price" }}</td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-0.5 rounded-md text-xs font-medium {% if avail.is_available %}bg-emerald-50 text-emerald-700{% else %}bg-red-50 text-red-600{% endif %}">
+              {{ avail.is_available|yesno:"Available,Blocked" }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right">
+            <form method="post"
+                  action="{% url 'host_availability_delete' pk=property.pk avail_pk=avail.pk %}"
+                  hx-post="{% url 'host_availability_delete' pk=property.pk avail_pk=avail.pk %}"
+                  hx-target="#availability-rows"
+                  hx-swap="outerHTML"
+                  class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-xs text-red-500 hover:text-red-700 transition-colors">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-sm text-center py-8" style="color:var(--color-text-muted);">No availability ranges set. Add one above.</p>
+  {% endif %}
+</div>

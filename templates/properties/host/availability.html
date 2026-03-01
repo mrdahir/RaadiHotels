@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Availability – {{ property.title }} – RaadiHotels{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto animate-fade-in">
+  <nav class="flex items-center gap-2 text-sm mb-6" style="color:var(--color-text-muted);">
+    <a href="{% url 'host_property_list' %}" class="transition-colors hover:text-primary">My Properties</a>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span style="color:var(--color-text);">{{ property.title }} – Availability</span>
+  </nav>
+
+  <h1 class="text-2xl font-bold mb-6" style="color:var(--color-text);">Manage Availability</h1>
+
+  <!-- Add availability form -->
+  <div class="rounded-2xl border p-6 mb-8" style="background:var(--color-surface);border-color:var(--color-border);">
+    <h2 class="text-sm font-semibold mb-4" style="color:var(--color-text);">Add date range</h2>
+    <form method="post"
+          hx-post="{% url 'host_availability' pk=property.pk %}"
+          hx-target="#availability-rows"
+          hx-swap="outerHTML"
+          class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-primary-hover transition-all">Add</button>
+    </form>
+  </div>
+
+  <!-- Existing availability rows -->
+  <div id="availability-rows">
+    {% include "properties/host/partials/availability_rows.html" %}
+  </div>
+</div>
+{% endblock %}

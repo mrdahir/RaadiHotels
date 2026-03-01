@@ -1,0 +1,18 @@
+# systemd service - Celery beat
+# Copy to /etc/systemd/system/raadihotels-celery-beat.service
+
+[Unit]
+Description=RaadiHotels Celery beat
+After=network.target redis-server.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/raadihotels
+EnvironmentFile=/var/www/raadihotels/.env
+ExecStart=/var/www/raadihotels/venv/bin/celery -A config beat -l info
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

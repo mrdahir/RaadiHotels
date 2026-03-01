@@ -1,0 +1,18 @@
+<div id="message-list"
+     hx-get="{% url 'thread_detail' pk=thread.pk %}"
+     hx-trigger="every 5s"
+     hx-target="#message-list"
+     hx-swap="outerHTML"
+     class="rounded-2xl border p-4 space-y-3 mb-4 max-h-[60vh] overflow-y-auto"
+     style="background:var(--color-surface);border-color:var(--color-border);">
+  {% for msg in messages_list %}
+  <div class="flex {% if msg.sender_id == request.user.id %}justify-end{% else %}justify-start{% endif %}">
+    <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm {% if msg.sender_id == request.user.id %}bg-primary text-white rounded-br-md{% else %}rounded-bl-md{% endif %}" {% if msg.sender_id != request.user.id %}style="background:var(--color-background);color:var(--color-text);"{% endif %}>
+      <p>{{ msg.body }}</p>
+      <p class="text-xs mt-1 {% if msg.sender_id == request.user.id %}text-white/60{% endif %}" {% if msg.sender_id != request.user.id %}style="color:var(--color-text-muted);"{% endif %}>{{ msg.created_at|date:"H:i" }}</p>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-center text-sm py-4" style="color:var(--color-text-muted);">No messages yet. Start the conversation!</p>
+  {% endfor %}
+</div>

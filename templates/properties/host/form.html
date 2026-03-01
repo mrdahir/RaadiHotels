@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}{% if editing %}Edit Property{% else %}List a Property{% endif %} – RaadiHotels{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto animate-fade-in">
+  <nav class="flex items-center gap-2 text-sm mb-6" style="color:var(--color-text-muted);">
+    <a href="{% url 'host_property_list' %}" class="transition-colors hover:text-primary">My Properties</a>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    <span style="color:var(--color-text);">{% if editing %}Edit{% else %}New Property{% endif %}</span>
+  </nav>
+
+  <h1 class="text-2xl font-bold mb-6" style="color:var(--color-text);">{% if editing %}Edit "{{ property.title }}"{% else %}List a new property{% endif %}</h1>
+
+  <form method="post" enctype="multipart/form-data" class="space-y-8">
+    {% csrf_token %}
+
+    {# ── Property Details ── #}
+    <div class="rounded-2xl border p-6 sm:p-8" style="background:var(--color-surface);border-color:var(--color-border);">
+      <h2 class="text-lg font-semibold mb-4" style="color:var(--color-text);">Property details</h2>
+      <div class="space-y-1">
+        {{ form|crispy }}
+      </div>
+    </div>
+
+    {# ── Property Images ── #}
+    <div class="rounded-2xl border p-6 sm:p-8" style="background:var(--color-surface);border-color:var(--color-border);">
+      <h2 class="text-lg font-semibold mb-1" style="color:var(--color-text);">Property images</h2>
+      <p class="text-sm mb-4" style="color:var(--color-text-muted);">Upload photos of your property. The first image becomes the primary cover photo.</p>
+
+      {# Existing images (edit mode only) #}
+      {% if editing and images %}
+      <div class="mb-6">
+        <h3 class="text-sm font-medium mb-3" style="color:var(--color-text);">Current images</h3>
+        <div id="image-grid">
+          {% include "properties/host/partials/image_grid.html" %}
+        </div>
+      </div>
+      {% endif %}
+
+      {# Upload area with drag-and-drop #}
+      <div x-data="imageUploader()" class="space-y-4">
+        <div
+          @dragover.prevent="dragging = true"
+          @dragleave.prevent="dragging = false"
+          @drop.prevent="handleDrop($event)"
+          @click="$refs.fileInput.click()"
+          :class="dragging ? 'border-primary bg-primary/5' : 'border-dashed'"
+          class="relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 px-6 py-10 cursor-pointer transition-all hover:border-primary/50"
+          style="border-color:var(--color-border);">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:var(--color-primary-light, rgba(13,148,136,0.1));">
+            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div class="text-center">
+            <span class="text-sm font-semibold text-primary">Click to upload</span>
+            <span class="text-sm" style="color:var(--color-text-muted);"> or drag and drop</span>
+          </div>
+          <p class="text-xs" style="color:var(--color-text-muted);">PNG, JPG, WEBP up to 10 MB each</p>
+          <input
+            x-ref="fileInput"
+            type="file"
+            name="images"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            @change="handleFiles($event)"
+            class="sr-only">
+        </div>
+
+        {# Preview grid for newly selected files #}
+        <template x-if="previews.length > 0">
+          <div>
+            <h3 class="text-sm font-medium mb-3" style="color:var(--color-text);">
+              New images (<span x-text="previews.length"></span>)
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <template x-for="(preview, index) in previews" :key="index">
+                <div class="relative group rounded-xl overflow-hidden border aspect-square" style="border-color:var(--color-border);">
+                  <img :src="preview.url" :alt="preview.name" class="w-full h-full object-cover">
+                  <div class="absolute bottom-0 inset-x-0 px-2 py-1.5 text-xs font-medium text-white bg-gradient-to-t from-black/60 to-transparent truncate" x-text="preview.name"></div>
+                  <button
+                    type="button"
+                    @click="removeFile(index)"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs font-bold"
+                    title="Remove">&times;</button>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    {# ── Actions ── #}
+    <div class="flex gap-3">
+      <button type="submit" class="px-6 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-teal-600 to-cyan-600 shadow-md transition-all hover:shadow-glow hover:scale-[1.02]">
+        {% if editing %}Save changes{% else %}Create property{% endif %}
+      </button>
+      <a href="{% url 'host_property_list' %}" class="px-6 py-3 rounded-xl text-sm font-medium border transition-all hover:shadow-soft" style="border-color:var(--color-border);color:var(--color-text);">Cancel</a>
+    </div>
+  </form>
+
+  {% if editing %}
+  <div class="mt-8 flex gap-3">
+    <a href="{% url 'host_availability' pk=property.pk %}" class="px-4 py-2 rounded-xl text-sm font-medium border transition-all hover:border-primary hover:text-primary" style="border-color:var(--color-border);color:var(--color-text-muted);">
+      <span class="inline-flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Manage Availability
+      </span>
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function imageUploader() {
+  return {
+    dragging: false,
+    previews: [],
+    handleFiles(event) {
+      this.addFiles(event.target.files);
+    },
+    handleDrop(event) {
+      this.dragging = false;
+      this.addFiles(event.dataTransfer.files);
+    },
+    addFiles(fileList) {
+      const input = this.$refs.fileInput;
+      const dt = new DataTransfer();
+
+      // Keep existing files
+      if (input.files) {
+        for (const f of input.files) dt.items.add(f);
+      }
+
+      for (const file of fileList) {
+        if (!file.type.startsWith('image/')) continue;
+        if (file.size > 10 * 1024 * 1024) continue;
+
+        dt.items.add(file);
+        const url = URL.createObjectURL(file);
+        this.previews.push({ name: file.name, url: url });
+      }
+
+      input.files = dt.files;
+    },
+    removeFile(index) {
+      URL.revokeObjectURL(this.previews[index].url);
+      this.previews.splice(index, 1);
+
+      const input = this.$refs.fileInput;
+      const dt = new DataTransfer();
+      for (let i = 0; i < input.files.length; i++) {
+        if (i !== index) dt.items.add(input.files[i]);
+      }
+      input.files = dt.files;
+    }
+  };
+}
+</script>
+{% endblock %}
